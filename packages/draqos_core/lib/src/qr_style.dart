@@ -93,6 +93,8 @@ class QrStyle {
 enum FramePreset {
   square(1.0),
   heart(1.0),
+  circle(1.0),
+  badge(1.0),
   a4Landscape(1.414),
   golden(1.618),
   free(0.0);
@@ -101,7 +103,7 @@ enum FramePreset {
   final double aspect;
 }
 
-enum ModuleShape { square, rounded, heart }
+enum ModuleShape { square, rounded, heart, dots, diamond }
 
 enum EyeOuterShape { square, rounded, circle }
 

@@ -83,6 +83,16 @@ String exportSvg(QrRenderModel model) {
           'C ${(cx + 0.56).toStringAsFixed(2)} ${(cy + 0.36).toStringAsFixed(2)} ${(cx + 0.64).toStringAsFixed(2)} ${(cy + 0.28).toStringAsFixed(2)} ${(cx + 0.78).toStringAsFixed(2)} ${(cy + 0.28).toStringAsFixed(2)} '
           'C ${(cx + 0.98).toStringAsFixed(2)} ${(cy + 0.28).toStringAsFixed(2)} ${(cx + 1.15).toStringAsFixed(2)} ${(cy + 0.55).toStringAsFixed(2)} ${(cx + 0.5).toStringAsFixed(2)} ${(cy + 0.92).toStringAsFixed(2)} Z" fill="$fill"/>',
         );
+      case ModuleShape.dots:
+        buf.writeln(
+          '<circle cx="${(ox + c + qz + 0.5).toStringAsFixed(2)}" cy="${(oy + r + qz + 0.5).toStringAsFixed(2)}" r="0.40" fill="$fill"/>',
+        );
+      case ModuleShape.diamond:
+        final cx = ox + c + qz + 0.5;
+        final cy = oy + r + qz + 0.5;
+        buf.writeln(
+          '<polygon points="${cx.toStringAsFixed(2)},${(cy - 0.42).toStringAsFixed(2)} ${(cx + 0.42).toStringAsFixed(2)},${cy.toStringAsFixed(2)} ${cx.toStringAsFixed(2)},${(cy + 0.42).toStringAsFixed(2)} ${(cx - 0.42).toStringAsFixed(2)},${cy.toStringAsFixed(2)}" fill="$fill"/>',
+        );
     }
   }
 

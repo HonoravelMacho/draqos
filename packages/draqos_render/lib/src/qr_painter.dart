@@ -131,6 +131,12 @@ class DraqQrPainter extends CustomPainter {
     Path boardPath;
     if (style.framePreset == FramePreset.heart) {
       boardPath = heartPath(layout.board);
+    } else if (style.framePreset == FramePreset.circle) {
+      boardPath = Path()..addOval(layout.board);
+    } else if (style.framePreset == FramePreset.badge) {
+      boardPath = Path()..addRRect(
+        RRect.fromRectXY(layout.board, layout.board.width * 0.25, layout.board.height * 0.25),
+      );
     } else {
       boardPath = Path()..addRect(layout.board);
     }
@@ -200,6 +206,17 @@ class DraqQrPainter extends CustomPainter {
             pathFor(
               color,
             ).addPath(heartPath(rect.deflate(u * 0.12)), Offset.zero);
+          case ModuleShape.dots:
+            pathFor(color).addOval(rect.deflate(u * 0.1));
+          case ModuleShape.diamond:
+            final center = rect.center;
+            final dPath = Path()
+              ..moveTo(center.dx, rect.top + u * 0.08)
+              ..lineTo(rect.right - u * 0.08, center.dy)
+              ..lineTo(center.dx, rect.bottom - u * 0.08)
+              ..lineTo(rect.left + u * 0.08, center.dy)
+              ..close();
+            pathFor(color).addPath(dPath, Offset.zero);
         }
       }
     }
