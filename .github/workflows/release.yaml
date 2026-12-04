@@ -103,7 +103,7 @@ jobs:
         working-directory: apps/draqos_app
         run: |
           VER="${{ env.RELEASE_VERSION }}"
-          flutter build apk --release
+          flutter build apk --release --android-skip-build-dependency-validation
           mkdir -p ../../dist
           cp build/app/outputs/flutter-apk/app-release.apk \
              "../../dist/draqos-${VER}-android.apk"
@@ -112,7 +112,7 @@ jobs:
         working-directory: apps/draqos_app
         run: |
           VER="${{ env.RELEASE_VERSION }}"
-          flutter build apk --debug
+          flutter build apk --debug --android-skip-build-dependency-validation
           mkdir -p ../../dist
           cp build/app/outputs/flutter-apk/app-debug.apk \
              "../../dist/draqos-${VER}-android-debug.apk"
