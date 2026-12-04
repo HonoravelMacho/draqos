@@ -134,9 +134,14 @@ class DraqQrPainter extends CustomPainter {
     } else if (style.framePreset == FramePreset.circle) {
       boardPath = Path()..addOval(layout.board);
     } else if (style.framePreset == FramePreset.badge) {
-      boardPath = Path()..addRRect(
-        RRect.fromRectXY(layout.board, layout.board.width * 0.25, layout.board.height * 0.25),
-      );
+      boardPath = Path()
+        ..addRRect(
+          RRect.fromRectXY(
+            layout.board,
+            layout.board.width * 0.25,
+            layout.board.height * 0.25,
+          ),
+        );
     } else {
       boardPath = Path()..addRect(layout.board);
     }
