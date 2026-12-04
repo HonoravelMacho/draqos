@@ -1,16 +1,21 @@
 name: Release
 
-# Tag v* (e.g. v0.1.0) -> builds every artifact and publishes the Release.
-# APK signing: provide secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEY_ALIAS,
-# ANDROID_KEY_PASSWORD, ANDROID_STORE_PASSWORD for a store-signed APK.
-# Without them, a debug-signed APK is published and the README says so.
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 0.1.1)'
+        required: true
+        default: '0.1.1'
 
 permissions:
   contents: write
+
+env:
+  RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.version || github.ref_name }}
 
 jobs:
   linux:
@@ -41,18 +46,22 @@ jobs:
           curl -sSL -o /tmp/nfpm.deb https://github.com/goreleaser/nfpm/releases/download/v2.35.1/nfpm_2.35.1_amd64.deb
           sudo dpkg -i /tmp/nfpm.deb
       - name: Assemble staging tree
-        run: bash packaging/linux/stage.sh "${GITHUB_REF_NAME#v}"
-      - name: Build .deb and .rpm
-        env:
-          VERSION: ${GITHUB_REF_NAME#v}
         run: |
+          VER="${{ env.RELEASE_VERSION }}"
+          bash packaging/linux/stage.sh "${VER#v}"
+      - name: Build .deb and .rpm
+        run: |
+          VER="${{ env.RELEASE_VERSION }}"
+          CLEAN_VER="${VER#v}"
           mkdir -p dist
           nfpm package --config packaging/linux/nfpm_deb.yaml --packager deb \
-            --target "dist/draqos_${GITHUB_REF_NAME#v}_amd64.deb"
+            --target "dist/draqos_${CLEAN_VER}_amd64.deb"
           nfpm package --config packaging/linux/nfpm_rpm.yaml --packager rpm \
-            --target "dist/draqos-${GITHUB_REF_NAME#v}-1.x86_64.rpm"
+            --target "dist/draqos-${CLEAN_VER}-1.x86_64.rpm"
       - name: Build .tar.gz
-        run: bash packaging/linux/build_tarball.sh "${GITHUB_REF_NAME#v}"
+        run: |
+          VER="${{ env.RELEASE_VERSION }}"
+          bash packaging/linux/build_tarball.sh "${VER#v}"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-dist
@@ -93,18 +102,20 @@ jobs:
         if: steps.keystore.outputs.signed == 'true'
         working-directory: apps/draqos_app
         run: |
+          VER="${{ env.RELEASE_VERSION }}"
           flutter build apk --release
           mkdir -p ../../dist
           cp build/app/outputs/flutter-apk/app-release.apk \
-             "../../dist/draqos-${GITHUB_REF_NAME}-android.apk"
+             "../../dist/draqos-${VER}-android.apk"
       - name: Build debug-signed APK (no secrets)
         if: steps.keystore.outputs.signed != 'true'
         working-directory: apps/draqos_app
         run: |
+          VER="${{ env.RELEASE_VERSION }}"
           flutter build apk --debug
           mkdir -p ../../dist
           cp build/app/outputs/flutter-apk/app-debug.apk \
-             "../../dist/draqos-${GITHUB_REF_NAME}-android-debug.apk"
+             "../../dist/draqos-${VER}-android-debug.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: android-dist
@@ -131,7 +142,7 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          $ver = "${{ github.ref_name }}".TrimStart("v")
+          $ver = "${{ env.RELEASE_VERSION }}".TrimStart("v")
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$ver packaging/windows/draqos.iss
           mkdir dist
           Move-Item packaging/windows/Output/*.exe dist/
@@ -153,5 +164,6 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(env.RELEASE_VERSION, 'v') && env.RELEASE_VERSION || format('v{0}', env.RELEASE_VERSION) }}
           files: dist/*
           generate_release_notes: true
